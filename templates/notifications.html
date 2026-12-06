@@ -1,0 +1,312 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>FoodShare - Notifications</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e9f9ee, #f7fff8);
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #08783f;
+            padding: 14px 0;
+        }
+
+        .navbar-brand {
+            font-size: 23px;
+        }
+
+        .page-wrapper {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 15px;
+        }
+
+        .notification-header {
+            background: linear-gradient(120deg, #08783f, #20a35c);
+            color: white;
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+            box-shadow: 0 7px 20px rgba(0, 90, 40, .12);
+        }
+
+        .notification-header h2 {
+            font-weight: bold;
+        }
+
+        .count-card {
+            background: white;
+            color: #08783f;
+            border-radius: 14px;
+            padding: 15px 20px;
+            min-width: 125px;
+            text-align: center;
+        }
+
+        .count-card h3 {
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        .notification-card {
+            border: none;
+            border-radius: 15px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.05);
+            transition: .2s;
+        }
+
+        .notification-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0,0,0,.09);
+        }
+
+        .unread {
+            background: #edfff3;
+            border-left: 5px solid #08783f;
+        }
+
+        .read {
+            background: white;
+            border-left: 5px solid #adb5bd;
+        }
+
+        .notification-icon {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            background: #d9f7e4;
+            color: #08783f;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .message-text {
+            color: #344b3a;
+            line-height: 1.6;
+        }
+
+        .date-text {
+            font-size: 12px;
+            color: #7c8980;
+        }
+
+        .empty-box {
+            background: white;
+            border-radius: 18px;
+            padding: 55px 20px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,.05);
+        }
+
+        .empty-icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .mark-btn {
+            border-radius: 9px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        footer {
+            color: #75847a;
+            text-align: center;
+            padding: 25px 10px;
+        }
+
+        @media(max-width: 576px) {
+            .notification-header {
+                padding: 22px;
+            }
+
+            .notification-card .card-body {
+                padding: 15px;
+            }
+
+            .notification-icon {
+                width: 40px;
+                height: 40px;
+                min-width: 40px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold"
+           href="{{ url_for('dashboard') }}">
+            ❤️ FoodShare
+        </a>
+
+        <a href="{{ url_for('dashboard') }}"
+           class="btn btn-light btn-sm fw-semibold">
+            ← Dashboard
+        </a>
+
+    </div>
+</nav>
+
+<div class="page-wrapper">
+
+    <!-- HEADER -->
+    <div class="notification-header">
+
+        <div class="d-flex flex-wrap justify-content-between
+                    align-items-center gap-3">
+
+            <div>
+                <h2>🔔 My Notifications</h2>
+
+                <p class="mb-0">
+                    Stay updated about your food donations and requests.
+                </p>
+            </div>
+
+            <div class="count-card">
+                <h3>{{ unread_count }}</h3>
+                <small>Unread Messages</small>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- NOTIFICATIONS LIST -->
+    {% if notifications %}
+
+        <h5 class="fw-bold text-success mb-3">
+            Recent Notifications
+        </h5>
+
+        {% for notification in notifications %}
+
+        <div class="card notification-card
+            {% if notification['is_read'] == 0 %}
+                unread
+            {% else %}
+                read
+            {% endif %}">
+
+            <div class="card-body">
+
+                <div class="d-flex align-items-start gap-3">
+
+                    <div class="notification-icon">
+                        {% if notification['is_read'] == 0 %}
+                            🔔
+                        {% else %}
+                            📩
+                        {% endif %}
+                    </div>
+
+                    <div class="flex-grow-1">
+
+                        <div class="d-flex flex-wrap
+                                    justify-content-between
+                                    align-items-center gap-2 mb-2">
+
+                            <div>
+                                {% if notification['is_read'] == 0 %}
+                                    <span class="badge bg-success">
+                                        New
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        Read
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <small class="date-text">
+                                {{ notification['created_at'] }}
+                            </small>
+
+                        </div>
+
+                        <p class="message-text mb-2">
+                            {{ notification['message'] }}
+                        </p>
+
+                        {% if notification['is_read'] == 0 %}
+
+                        <form method="POST"
+                              action="{{ url_for(
+                              'mark_notification_read',
+                              notification_id=notification['id']) }}">
+
+                            <button type="submit"
+                                    class="btn btn-outline-success btn-sm mark-btn">
+                                ✓ Mark as Read
+                            </button>
+
+                        </form>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-box">
+
+            <div class="empty-icon">🔔</div>
+
+            <h4 class="fw-bold text-success">
+                No Notifications Yet
+            </h4>
+
+            <p class="text-muted">
+                Your food donation and collection updates
+                will appear here.
+            </p>
+
+            <a href="{{ url_for('dashboard') }}"
+               class="btn btn-success mt-2">
+                Go to Dashboard
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+    ❤️ FoodShare – Share Food, Save Lives
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

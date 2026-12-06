@@ -1,0 +1,38 @@
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5fff7;
+    margin: 0;
+}
+
+.hero {
+    background: linear-gradient(135deg, #d8f3dc, #ffffff);
+    padding: 100px 20px;
+}
+
+.hero h1 {
+    color: #146c43;
+    font-size: 45px;
+    font-weight: bold;
+}
+
+.hero p {
+    font-size: 20px;
+    margin: 20px 0;
+}
+
+.service-card {
+    background: white;
+    padding: 35px 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    height: 100%;
+}
+
+.service-card h4 {
+    color: #198754;
+}
+
+footer {
+    margin-top: 30px;
+}

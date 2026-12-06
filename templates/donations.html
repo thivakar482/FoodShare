@@ -1,0 +1,495 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FoodShare - Food Donations</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f3fff6;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #198754;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: white !important;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #198754, #20c997);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .section-title {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .btn-success {
+            background: #198754;
+        }
+
+        .filter-card {
+            background: white;
+            border-radius: 15px;
+            padding: 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .food-icon {
+            font-size: 35px;
+        }
+
+        .food-details {
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .empty-box {
+            background: white;
+            border-radius: 15px;
+            padding: 45px 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+            🍲 FoodShare
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarMenu">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                <li class="nav-item">
+                    <a class="nav-link text-white"
+                       href="{{ url_for('dashboard') }}">
+                        Dashboard
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link text-white"
+                       href="{{ url_for('notifications') }}">
+                        Notifications
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link text-white"
+                       href="{{ url_for('my_donations') }}">
+                        My Donations
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link text-white"
+                       href="{{ url_for('profile') }}">
+                        Profile
+                    </a>
+                </li>
+
+                <li class="nav-item ms-lg-3">
+                    <a class="btn btn-light btn-sm text-success"
+                       href="{{ url_for('logout') }}">
+                        Logout
+                    </a>
+                </li>
+
+            </ul>
+        </div>
+    </div>
+</nav>
+
+
+<div class="container py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <h2 class="fw-bold">🍱 Food Donations</h2>
+        <p class="mb-0">
+            Share food with people who need it. Reduce food waste and help others.
+        </p>
+    </div>
+
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- DONOR ADD FOOD FORM -->
+    {% if session.get('user_type') == 'Donor' %}
+
+    <div class="card mb-4">
+        <div class="card-body p-4">
+
+            <h4 class="section-title mb-3">
+                ➕ Add New Food Donation
+            </h4>
+
+            <form method="POST" action="{{ url_for('donations') }}">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Food Name</label>
+                        <input type="text" name="food_name"
+                               class="form-control"
+                               placeholder="Example: Rice, Idly, Dosa"
+                               required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Category</label>
+                        <select name="category" class="form-select" required>
+                            <option value="">Select Category</option>
+                            <option value="Cooked Food">Cooked Food</option>
+                            <option value="Raw Food">Raw Food</option>
+                            <option value="Fruits">Fruits</option>
+                            <option value="Vegetables">Vegetables</option>
+                            <option value="Bakery">Bakery</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Quantity</label>
+                        <input type="text" name="quantity"
+                               class="form-control"
+                               placeholder="Example: 10 plates"
+                               required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Prepared Date & Time</label>
+                        <input type="datetime-local" name="prepared_at"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Expiry Date & Time</label>
+                        <input type="datetime-local" name="expiry_at"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Pickup Location</label>
+                        <input type="text" name="pickup_address"
+                               class="form-control"
+                               placeholder="Enter pickup location"
+                               required>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea name="description"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Enter additional food details"></textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-success px-4">
+                            Submit Donation
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    {% endif %}
+
+
+    <!-- SEARCH AND FILTER -->
+    <div class="filter-card mb-4">
+
+        <h4 class="section-title mb-3">
+            🔍 Search & Filter Donations
+        </h4>
+
+        <form method="GET" action="{{ url_for('donations') }}">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">
+                        Search Food / Pickup Location
+                    </label>
+
+                    <input type="text"
+                           name="search"
+                           class="form-control"
+                           placeholder="Example: Sambar or Trichy"
+                           value="{{ search or '' }}">
+                </div>
+
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">
+                        Category
+                    </label>
+
+                    <select name="category" class="form-select">
+                        <option value="">All Categories</option>
+
+                        {% for cat in ['Cooked Food', 'Raw Food', 'Fruits', 'Vegetables', 'Bakery', 'Other'] %}
+                            <option value="{{ cat }}"
+                                {% if selected_category == cat %}selected{% endif %}>
+                                {{ cat }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">
+                        Status
+                    </label>
+
+                    <select name="status" class="form-select">
+                        <option value="">All Status</option>
+
+                        {% for st in ['Available', 'Requested', 'Approved', 'Collected', 'Completed', 'Rejected', 'Expired'] %}
+                            <option value="{{ st }}"
+                                {% if selected_status == st %}selected{% endif %}>
+                                {{ st }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit"
+                            class="btn btn-success w-100">
+                        Search
+                    </button>
+                </div>
+
+                <div class="col-12">
+                    <a href="{{ url_for('donations') }}"
+                       class="btn btn-outline-secondary btn-sm">
+                        Clear Filters
+                    </a>
+                </div>
+
+            </div>
+
+        </form>
+    </div>
+
+
+    <!-- DONATION LIST -->
+    <h4 class="section-title mb-3">
+        Available Food Donations
+    </h4>
+
+    <div class="row g-4">
+
+        {% if food_list %}
+
+            {% for food in food_list %}
+
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="card h-100">
+
+                        <div class="card-body p-4">
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                                <span class="food-icon">🍱</span>
+
+                                {% if food.status == 'Available' %}
+                                    <span class="badge bg-success">
+                                        {{ food.status }}
+                                    </span>
+                                {% elif food.status == 'Requested' %}
+                                    <span class="badge bg-warning text-dark">
+                                        {{ food.status }}
+                                    </span>
+                                {% elif food.status == 'Approved' %}
+                                    <span class="badge bg-primary">
+                                        {{ food.status }}
+                                    </span>
+                                {% elif food.status == 'Rejected' or food.status == 'Expired' %}
+                                    <span class="badge bg-danger">
+                                        {{ food.status }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        {{ food.status }}
+                                    </span>
+                                {% endif %}
+
+                            </div>
+
+
+                            <h5 class="fw-bold text-success">
+                                {{ food.food_name }}
+                            </h5>
+
+                            <div class="food-details">
+
+                                <p class="mb-1">
+                                    <strong>Category:</strong>
+                                    {{ food.category }}
+                                </p>
+
+                                <p class="mb-1">
+                                    <strong>Quantity:</strong>
+                                    {{ food.quantity }}
+                                </p>
+
+                                <p class="mb-1">
+                                    <strong>Donor:</strong>
+                                    {{ food.donor_name or 'Donor' }}
+                                </p>
+
+                                <p class="mb-1">
+                                    <strong>Prepared At:</strong>
+                                    {{ food.prepared_at }}
+                                </p>
+
+                                <p class="mb-1">
+                                    <strong>Expiry At:</strong>
+                                    {{ food.expiry_at }}
+                                </p>
+
+                                <p class="mb-1">
+                                    <strong>Pickup Location:</strong>
+                                    📍 {{ food.pickup_address or food.location or 'Not specified' }}
+                                </p>
+
+                                {% if food.description %}
+                                    <p class="mb-1">
+                                        <strong>Description:</strong>
+                                        {{ food.description }}
+                                    </p>
+                                {% endif %}
+
+                            </div>
+
+
+                            <hr>
+
+
+                            {% if session.get('user_type') == 'Receiver'
+                                  and food.status == 'Available' %}
+
+                                <a href="{{ url_for('request_donation', donation_id=food.id) }}"
+                                   class="btn btn-success w-100">
+                                    Request Food
+                                </a>
+
+                            {% elif session.get('user_type') == 'Donor'
+                                  and food.donor_id == session.get('user_id') %}
+
+                                <button class="btn btn-outline-success w-100" disabled>
+                                    Your Donation
+                                </button>
+
+                            {% elif food.status != 'Available' %}
+
+                                <button class="btn btn-outline-secondary w-100" disabled>
+                                    {{ food.status }}
+                                </button>
+
+                            {% else %}
+
+                                <button class="btn btn-outline-secondary w-100" disabled>
+                                    Login as Receiver to Request
+                                </button>
+
+                            {% endif %}
+
+                        </div>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="col-12">
+                <div class="empty-box">
+
+                    <div class="display-4">🍽️</div>
+
+                    <h5 class="fw-bold mt-3">
+                        No Food Donations Found
+                    </h5>
+
+                    <p class="text-muted">
+                        Try changing your search or filter options.
+                    </p>
+
+                    <a href="{{ url_for('donations') }}"
+                       class="btn btn-success">
+                        View All Donations
+                    </a>
+
+                </div>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

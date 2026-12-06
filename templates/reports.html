@@ -1,0 +1,347 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FoodShare - Admin Reports</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: #f2faf5;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #137a4b;
+        }
+
+        .header-box {
+            background: linear-gradient(120deg, #137a4b, #28a66a);
+            color: white;
+            padding: 30px;
+            border-radius: 18px;
+        }
+
+        .report-card {
+            background: white;
+            border: none;
+            border-radius: 16px;
+            padding: 23px;
+            height: 100%;
+            box-shadow: 0 4px 15px rgba(0,0,0,.06);
+        }
+
+        .report-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #198754;
+        }
+
+        .report-icon {
+            font-size: 28px;
+        }
+
+        .section-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.06);
+        }
+
+        .section-title {
+            color: #137a4b;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            color: #777;
+            padding: 25px;
+        }
+
+        @media print {
+            .navbar, .no-print, footer {
+                display: none !important;
+            }
+
+            body {
+                background: white;
+            }
+
+            .report-card, .section-card, .header-box {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark shadow-sm no-print">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{{ url_for('dashboard') }}">
+            ❤️ FoodShare Admin
+        </a>
+
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('admin_dashboard') }}"
+               class="btn btn-outline-light btn-sm">
+                Admin Dashboard
+            </a>
+
+            <a href="{{ url_for('logout') }}"
+               class="btn btn-light btn-sm text-success">
+                Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+
+    <div class="header-box mb-4">
+        <h2 class="fw-bold">📊 Admin Reports & Analytics</h2>
+        <p class="mb-0">
+            FoodShare donation performance and user statistics.
+        </p>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="section-title">Donation Statistics</h4>
+
+        
+
+<div class="d-flex flex-wrap gap-2 no-print">
+
+    <a href="{{ url_for('download_admin_report') }}"
+       class="btn btn-success">
+        📥 Download Excel
+    </a>
+
+    <a href="{{ url_for('download_admin_report_pdf') }}"
+       class="btn btn-danger">
+        📄 Download PDF
+    </a>
+
+    <button onclick="window.print()"
+            class="btn btn-primary">
+        🖨️ Print Report
+    </button>
+
+</div>
+
+
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="report-card">
+                <div class="report-icon">🍱</div>
+                <h6 class="text-muted mt-2">Total Donations</h6>
+                <div class="report-number">{{ stats['total'] or 0 }}</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="report-card">
+                <div class="report-icon">✅</div>
+                <h6 class="text-muted mt-2">Available</h6>
+                <div class="report-number">{{ stats['available'] or 0 }}</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="report-card">
+                <div class="report-icon">📩</div>
+                <h6 class="text-muted mt-2">Requested</h6>
+                <div class="report-number">{{ stats['requested'] or 0 }}</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="report-card">
+                <div class="report-icon">👍</div>
+                <h6 class="text-muted mt-2">Approved</h6>
+                <div class="report-number">{{ stats['approved'] or 0 }}</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="report-card">
+                <div class="report-icon">🎉</div>
+                <h6 class="text-muted mt-2">Collected</h6>
+                <div class="report-number">{{ stats['collected'] or 0 }}</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="report-card">
+                <div class="report-icon">❌</div>
+                <h6 class="text-muted mt-2">Rejected</h6>
+                <div class="report-number">{{ stats['rejected'] or 0 }}</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="report-card">
+                <div class="report-icon">⏰</div>
+                <h6 class="text-muted mt-2">Expired</h6>
+                <div class="report-number">{{ stats['expired'] or 0 }}</div>
+            </div>
+        </div>
+
+    </div>
+
+    <h4 class="section-title mb-3">👥 User Statistics</h4>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-4">
+            <div class="report-card">
+                <h6 class="text-muted">Total Users</h6>
+                <div class="report-number">{{ user_stats['total_users'] or 0 }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="report-card">
+                <h6 class="text-muted">Donors</h6>
+                <div class="report-number">{{ user_stats['donors'] or 0 }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="report-card">
+                <h6 class="text-muted">Receivers</h6>
+                <div class="report-number">{{ user_stats['receivers'] or 0 }}</div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="section-card mb-4">
+        <h4 class="section-title mb-4">📈 Donation Status Analysis</h4>
+
+        <div style="max-width: 550px; margin: auto;">
+            <canvas id="reportChart"></canvas>
+        </div>
+    </div>
+
+    <div class="section-card mb-4">
+        <h4 class="section-title mb-3">📋 All Donation Records</h4>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-success">
+                    <tr>
+                        <th>ID</th>
+                        <th>Food Name</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Donor</th>
+                        <th>Receiver</th>
+                        <th>Pickup Location</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for food in donations %}
+                    <tr>
+                        <td>{{ food['id'] }}</td>
+                        <td>{{ food['food_name'] }}</td>
+                        <td>{{ food['category'] }}</td>
+                        <td>{{ food['quantity'] }}</td>
+                        <td>{{ food['donor_name'] }}</td>
+                        <td>{{ food['receiver_name'] or 'Not Assigned' }}</td>
+                        <td>{{ food['location'] or 'Location Not Available' }}</td>
+                        <td>
+                            {% if food['status'] == 'Collected' %}
+                                <span class="badge bg-success">Collected</span>
+                            {% elif food['status'] == 'Available' %}
+                                <span class="badge bg-primary">Available</span>
+                            {% elif food['status'] == 'Requested' %}
+                                <span class="badge bg-warning text-dark">Requested</span>
+                            {% elif food['status'] == 'Approved' %}
+                                <span class="badge bg-info text-dark">Approved</span>
+                            {% elif food['status'] == 'Rejected' %}
+                                <span class="badge bg-danger">Rejected</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ food['status'] }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">
+                            No donation records found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    © 2026 FoodShare | Admin Reports
+</footer>
+
+<script>
+    const labels = [
+        "Available",
+        "Requested",
+        "Approved",
+        "Collected",
+        "Rejected",
+        "Expired"
+    ];
+
+    const values = [
+        {{ stats['available'] or 0 }},
+        {{ stats['requested'] or 0 }},
+        {{ stats['approved'] or 0 }},
+        {{ stats['collected'] or 0 }},
+        {{ stats['rejected'] or 0 }},
+        {{ stats['expired'] or 0 }}
+    ];
+
+    new Chart(document.getElementById("reportChart"), {
+        type: "doughnut",
+        data: {
+            labels: labels,
+            datasets: [{
+                data: values,
+                backgroundColor: [
+                    "#198754",
+                    "#ffc107",
+                    "#0d6efd",
+                    "#20c997",
+                    "#dc3545",
+                    "#6c757d"
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
